@@ -104,11 +104,6 @@ class Contpp:
             messagebox.showerror(title="Dato invalido", message="El ejercicio debe ser del siglo XX.")
             return
         nomina_t = Nomina()
-        resultado = nomina_t.obten_ejercicio_id(ejercicio)
-        if resultado.get('error') is not None:
-            messagebox.showerror(title="Dato invalido", message="Ocurrió un error al obtener ejercicio ID")
-            return
-        ejercicio_id = resultado.get('ejercicio_id')
         fecha_inicio_ejercicio = str(ejercicio) + "-02-01"
         resultado = nomina_t.obten_salario_minimo_inicial(fecha_inicio_ejercicio)
         if resultado.get('error') is not None:
@@ -156,7 +151,7 @@ class Contpp:
             messagebox.showerror(title="Sistema", message="Ocurrio un error al limpiar BD.")
             return
         valores = {
-            "ejercicio_id": ejercicio_id,
+            "ejercicio": ejercicio,
             "sd_inicio": salario_diario_minimo,
             "sd_final": salario_diario_maximo,
             "n_dias_pagados": n_dias_pagados,

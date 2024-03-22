@@ -1,7 +1,6 @@
 import MySQLdb
 import inspect
 import numpy
-import sys
 import config
 import queries
 from funciones import Funciones
@@ -96,7 +95,7 @@ class Nomina:
         }
 
     def asigna_valores_iniciales(self, valores):
-        ejercicio_id = valores.get('ejercicio_id')
+        ejercicio = valores.get('ejercicio')
         sd_inicio = valores.get('sd_inicio')
         sd_final = valores.get('sd_final')
         n_dias_pagados = valores.get('n_dias_pagados')
@@ -123,10 +122,10 @@ class Nomina:
                 bono_septimo_dia = resultado.get('bono_septimo_dia')
                 bono_puntualidad = resultado.get('bono_puntualidad')
                 bono_asistencia = resultado.get('bono_asistencia')
-            sql = "INSERT INTO sueldos_salarios(ejercicio_id, n_dias_pagados, n_dias_vacaciones, sd, sdi, "+\
+            sql = "INSERT INTO sueldos_salarios(ejercicio, n_dias_pagados, n_dias_vacaciones, sd, sdi, "+\
                 "bono_septimo_dia, bono_puntualidad, bono_asistencia) "+\
                 "VALUES(%s, %s, %s, %s, %s, %s, %s, %s)"
-            values = [ejercicio_id, n_dias_pagados, n_dias_vacaciones, salario_diario, sdi, bono_septimo_dia, 
+            values = [ejercicio, n_dias_pagados, n_dias_vacaciones, salario_diario, sdi, bono_septimo_dia, 
                 bono_puntualidad, bono_asistencia]
             resultado = self.ejecuta_sql(sql, values)
             if resultado.get('error') is not None:
@@ -491,35 +490,6 @@ class Nomina:
             index += 1
         return data
 
-
-    def obten_ejercicio_id(self, ejercicio):
-        sql = queries.SQL_OBTEN_EJERCICIO
-        sql = sql.replace('{ejercicio}', str(ejercicio))
-        try:
-            self.cursor_mysql.execute(sql)
-        except (MySQLdb.Error, MySQLdb.Warning) as e:
-            return {
-                'error': True, 
-                'mensaje': 'Error al ejecutar SQL', 
-                'data': e, 
-                'sql': sql,
-                'file': __file__, 
-                'line': inspect.currentframe().f_lineno
-            }
-        ejercicio = self.cursor_mysql.fetchone()
-        if ejercicio is None or len(ejercicio) == 0:
-            return {
-                'error': True, 
-                'mensaje': 'Error no existe el ejercicio', 
-                'data': ejercicio,
-                'file': __file__, 
-                'line': inspect.currentframe().f_lineno
-            }
-        ejercicio_id = ejercicio[0]
-        return {
-            'ejercicio_id': ejercicio_id
-        }
-
     def obten_registro_isr(self, monto_gravado, fecha_pago, tabla_isr):
         sql = queries.SQL_OBTEN_ISR
         sql = sql.replace('{isr}', str(tabla_isr))
@@ -681,16 +651,6 @@ class Nomina:
                 'line': inspect.currentframe().f_lineno
             }
         ejercicio = inputs.get('ejercicio')
-        resultado = self.obten_ejercicio_id(ejercicio)
-        if resultado.get('error') is not None:
-            return {
-                'error': True, 
-                'mensaje': 'Error al obtener ejercicio ID', 
-                'data': resultado,
-                'file': __file__, 
-                'line': inspect.currentframe().f_lineno
-            }
-        ejercicio_id = resultado.get('ejercicio_id')
         fecha_inicio_ejercicio = str(ejercicio) + "-02-01"
         resultado = self.obten_salario_minimo_inicial(fecha_inicio_ejercicio)
         if resultado.get('error') is not None:
@@ -761,7 +721,6 @@ class Nomina:
             }
         if inputs.get('step') is None:
             input['step'] = 0.25
-        inputs['ejercicio_id'] = ejercicio_id
         return {
             "mensaje": "Exito",
             "data": inputs
